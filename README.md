@@ -3,7 +3,7 @@
 Layanan transportasi dan wisata terpercaya di Batam (Batam Transport Holiday), kini menggunakan platform Next.js.
 
 ## Fitur
-- **Next.js 15+** dengan App Router
+- **Next.js 16** dengan App Router
 - **Tailwind CSS v4** untuk styling premium
 - **Framer Motion** untuk animasi modern
 - **Lucide React** untuk ikonografi
@@ -15,82 +15,25 @@ Layanan transportasi dan wisata terpercaya di Batam (Batam Transport Holiday), k
 3. Jalankan `npm run dev` untuk mode development.
 4. Buka [http://localhost:3000](http://localhost:3000).
 
-## Deployment di VPS
-Untuk menjalankan aplikasi di server produksi (VPS), gunakan langkah berikut:
+## Deployment Standalone di VPS
+Build paket pada mesin Linux dengan arsitektur yang sama seperti server produksi. Folder hasil build mencakup server, dependensi runtime yang diperlukan, dan aset statis; server tidak perlu menjalankan `npm install`.
 
 ```bash
-# 1. Clone repositori pada branch nextjs
-git clone -b nextjs https://github.com/aramzi296/batamtransportholiday.git
-
-# 2. Masuk ke folder
-cd batamtransportholiday
-
-# 3. Install dependencies
-npm install
-
-# 4. Build aplikasi
+# Di mesin build
+npm ci
 npm run build
-
-# 5. Jalankan menggunakan PM2
-npm install -g pm2
-PORT=3001 pm2 start npm --name "batamtransportholiday-next" -- start
-pm2 save
-
 ```
 
-## Deployment di aaPanel
-Jika Anda menggunakan **aaPanel**, Anda bisa menggunakan fitur **Node.js Project Manager**:
-
-1. **Install Node.js Version Manager** dari App Store di aaPanel.
-2. **Clone** repositori Anda ke dalam folder situs (misal: `/www/wwwroot/batamtransportholiday.com`).
-3. **Jalankan Build**: Sebelum menambahkan proyek, buka terminal di folder tersebut dan jalankan:
-   ```bash
-   npm run build
-   ```
-4. Buka **Node.js Project Manager** > **Add Project**.
-5. Atur konfigurasi berikut:
-   - **Project Path**: Pilih folder `/www/wwwroot/batamtransportholiday.com`.
-   - **Project Name**: `batamtransportholiday-next`.
-   - **Run opt**: Pilih **`start [next start]`** (PENTING: Jangan pilih `dev`).
-   - **Run Command**: `npm start`.
-   - **Port**: `3001`.
-
-   - **Boot**: Centang (agar otomatis jalan saat VPS restart).
-
-
-5. Klik **OK** dan pastikan status proyek adalah **Running**.
-6. Klik **Mapping** pada list proyek:
-   - Masukkan domain Anda (misal: `batamtransportholiday.com`).
-   - aaPanel akan otomatis membuat Nginx Reverse Proxy dari port 80 ke port 3001.
-7. **Setup SSL (HTTPS)**:
-   - Pergi ke menu **Website** di aaPanel.
-   - Klik nama domain Anda > **SSL**.
-   - Pilih **Let's Encrypt** dan klik **Apply**.
-
-## Cara Update Kode di VPS
-Jika ada perubahan kode di GitHub, gunakan perintah ini di terminal VPS:
+Pindahkan **isi** folder `.next/standalone` ke server (atau arsipkan folder tersebut lalu ekstrak di server). Pastikan server menggunakan Node.js 20.9 atau lebih baru. Jalankan:
 
 ```bash
-git fetch origin nextjs
-git reset --hard origin/nextjs
-npm run build
-# Lalu Restart di aaPanel Node.js Project Manager
+cd /path/ke/folder-deploy
+PORT=3001 node server.js
 ```
 
+Di aaPanel, buat proyek Node.js dengan **Project Path** ke folder deploy dan **Run Command** `node server.js`. Atur port ke `3001` serta aktifkan boot otomatis. Atur `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, dan `SMTP_PASS` di konfigurasi environment proyek; `.env` dari mesin build tidak disertakan. File `src/data/settings.json` harus tetap ada dan dapat ditulis oleh proses Node.js agar API pengaturan dapat menyimpan perubahan.
 
-# 1. Ambil kode terbaru dan paksa update (menghapus perubahan lokal)
-sudo git fetch origin nextjs
-sudo git reset --hard origin/nextjs
-
-# 2. Install library baru (wajib jika ada penambahan seperti nodemailer kemarin)
-sudo npm install
-
-# 3. Rakit ulang aplikasi untuk produksi
-sudo npm run build
-
-# 4. Restart di dashboard aaPanel (Node.js Project Manager)
-
-
+Untuk memperbarui aplikasi, build ulang paket pada mesin build, pindahkan hasil `.next/standalone` terbaru ke server, lalu restart proses aplikasi.
 
 ## Struktur Folder
 
